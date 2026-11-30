@@ -28,17 +28,24 @@ export interface AirlockHeroProps {
   style?: React.CSSProperties
 }
 
-const CDN = "https://cdn.jsdelivr.net/gh/yuraoak/airlock-hero-assets@main"
-const DEFAULT_VIDEO = `${CDN}/iss-hero-1080p.mp4`
-const DEFAULT_POSTER = `${CDN}/iss-hero-poster.jpg`
+const DEFAULT_VIDEO = "/Merged_film.mp4"
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
 const KEY_STEPS: Record<string, number> = { ArrowDown: 140, ArrowUp: -140, PageDown: 700, PageUp: -700, " ": 700, End: Number.MAX_SAFE_INTEGER, Home: Number.MIN_SAFE_INTEGER }
+const CHAPTERS: Array<{ max: number; label: string }> = [
+  { max: 0.24, label: "01 // ISS AIRLOCK BAY" },
+  { max: 0.42, label: "02 // LOW EARTH ORBIT" },
+  { max: 0.66, label: "03 // ORBITAL RELAY SATELLITE" },
+  { max: 0.85, label: "04 // LUNAR TERMINATOR FLYBY" },
+  { max: 1.01, label: "05 // MARS HORIZON APPROACH" },
+]
+const getChapterLabel = (p: number) => (CHAPTERS.find((c) => p < c.max) ?? CHAPTERS[CHAPTERS.length - 1]).label
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 export default function AirlockHero({
-  videoSrc = DEFAULT_VIDEO, posterSrc = DEFAULT_POSTER, title = "THE AIRLOCK OPENS",
+  videoSrc = DEFAULT_VIDEO, posterSrc, title = "THE AIRLOCK OPENS",
   scrollHint = "SCROLL", tagline = "Everything you know fits in one half of the frame.",
-  signature = false, scrubDistance = 3200, holdDistance = 1100, theme = "vacuum",
+  signature = false, scrubDistance = 8500, holdDistance = 1200, theme = "vacuum",
   skipLabel = "Skip intro", className, style,
 }: AirlockHeroProps) {
   const sectionRef = useRef<HTMLDivElement>(null)
@@ -46,6 +53,7 @@ export default function AirlockHero({
   const titleRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLDivElement>(null)
   const taglineRef = useRef<HTMLDivElement>(null)
+  const chapterRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
   const releaseRef = useRef<() => void>(() => {})
@@ -75,9 +83,9 @@ export default function AirlockHero({
     const paint = (progress: number) => {
       const videoProgress = clamp(progress / scrubShare, 0, 1)
       if (duration > 0) seekTo(Math.min(videoProgress * duration, duration - 0.04))
-      const titleAlpha = 1 - clamp(videoProgress / 0.35, 0, 1)
-      const taglineAlpha = clamp((videoProgress - 0.82) / 0.18, 0, 1)
-      video.style.transform = `scale(${1 + videoProgress * 0.06})`
+      const titleAlpha = 1 - clamp(videoProgress / 0.16, 0, 1)
+      const taglineAlpha = clamp((videoProgress - 0.86) / 0.12, 0, 1)
+      video.style.transform = `scale(${1 + videoProgress * 0.03})`
       if (scrimRef.current) scrimRef.current.style.opacity = String(Math.max(titleAlpha, taglineAlpha))
       if (titleRef.current) {
         titleRef.current.style.opacity = String(titleAlpha)
@@ -89,6 +97,10 @@ export default function AirlockHero({
         taglineRef.current.style.opacity = String(taglineAlpha)
         taglineRef.current.style.transform = `translateY(${(1 - taglineAlpha) * 20}px) scale(${0.97 + taglineAlpha * 0.03})`
         taglineRef.current.style.filter = `blur(${(1 - taglineAlpha) * 8}px)`
+      }
+      if (chapterRef.current) {
+        const chapterLabel = getChapterLabel(videoProgress)
+        if (chapterRef.current.textContent !== chapterLabel) chapterRef.current.textContent = chapterLabel
       }
       if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`
     }
@@ -169,6 +181,7 @@ export default function AirlockHero({
         <span>{scrollHint}</span><ArrowDown aria-hidden="true" size={18} strokeWidth={1.5} className="animate-bounce" />
       </div>
       <button type="button" onClick={() => releaseRef.current()} className="absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded-full px-4 py-2 text-xs font-semibold opacity-0 transition-opacity focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ fontFamily: SANS, color: palette.text, background: "rgba(5,7,13,0.7)", letterSpacing: "0.08em" }}>{skipLabel}</button>
+      <div ref={chapterRef} aria-live="off" className="pointer-events-none absolute bottom-[clamp(14px,2.5vw,24px)] left-[clamp(14px,2.5vw,28px)] z-[2] tracking-[0.18em]" style={{ fontFamily: MONO, fontSize: "clamp(10px, 1.1vw, 12px)", color: palette.muted, textShadow: "0 2px 12px rgba(0,0,0,0.75)" }}>01 // ISS AIRLOCK BAY</div>
       <div className="absolute inset-x-0 bottom-0 h-0.5" style={{ background: "rgba(255,255,255,0.12)" }}><div ref={barRef} className="h-full w-full origin-left" style={{ background: palette.bar, transform: "scaleX(0)" }} /></div>
       {signature ? <span className="absolute bottom-[clamp(10px,2vw,18px)] right-[clamp(12px,2.5vw,24px)] z-[2] font-medium" style={{ fontFamily: SANS, fontSize: "clamp(11px, 1.4vw, 13px)", color: palette.muted }}>by <a href={signature.url} target="_blank" rel="noopener noreferrer" className="no-underline" style={{ color: "inherit" }}>{signature.name}</a></span> : null}
     </div>
