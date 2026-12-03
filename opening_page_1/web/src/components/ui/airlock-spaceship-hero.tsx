@@ -43,11 +43,15 @@ const KEY_STEPS: Record<string, number> = {
   End: Number.MAX_SAFE_INTEGER, Home: Number.MIN_SAFE_INTEGER,
 }
 const CHAPTERS: Array<{ max: number; label: string }> = [
-  { max: 0.24, label: "01 // ISS AIRLOCK BAY" },
-  { max: 0.42, label: "02 // LOW EARTH ORBIT" },
-  { max: 0.66, label: "03 // ORBITAL RELAY SATELLITE" },
-  { max: 0.85, label: "04 // LUNAR TERMINATOR FLYBY" },
-  { max: 1.01, label: "05 // MARS HORIZON APPROACH" },
+  { max: 0.11, label: "01 // AIRLOCK DEPRESSURIZATION" },
+  { max: 0.18, label: "02 // LOW EARTH ORBIT EVA" },
+  { max: 0.34, label: "03 // CHANDRAYAAN-3 ORBITAL RELAY" },
+  { max: 0.46, label: "04 // LUNAR TERMINATOR FLYBY" },
+  { max: 0.56, label: "05 // MARS HORIZON APPROACH" },
+  { max: 0.69, label: "06 // JOVIAN ATMOSPHERE & IMPACT" },
+  { max: 0.80, label: "07 // SATURN RING PLANE" },
+  { max: 0.90, label: "08 // URANUS ICE GIANT ORBIT" },
+  { max: 1.01, label: "09 // NEPTUNE DEEP SPACE FRONTIER" },
 ]
 const getChapterLabel = (p: number) =>
   (CHAPTERS.find((c) => p < c.max) ?? CHAPTERS[CHAPTERS.length - 1]).label
@@ -89,19 +93,19 @@ export const SPACE_HOTSPOTS: SpaceHotspot[] = [
     ],
     story:
       "Launched aboard LVM3-M4 from Sriharikota, Chandrayaan-3 traversed 384,400 km to execute a precision autonomous landing on August 23, 2023—showcasing frugal, high-precision deep-space engineering.",
-    startProgress: 0.42,
-    endProgress: 0.66,
+    startProgress: 0.18,
+    endProgress: 0.33,
     keyframes: [
-      { progress: 0.42, x: 0.82, y: 0.46, radius: 0.06 },
-      { progress: 0.50, x: 0.80, y: 0.44, radius: 0.065 },
-      { progress: 0.58, x: 0.78, y: 0.43, radius: 0.065 },
-      { progress: 0.66, x: 0.76, y: 0.42, radius: 0.06 },
+      { progress: 0.18, x: 0.82, y: 0.46, radius: 0.06 },
+      { progress: 0.23, x: 0.80, y: 0.44, radius: 0.065 },
+      { progress: 0.28, x: 0.78, y: 0.43, radius: 0.065 },
+      { progress: 0.33, x: 0.76, y: 0.42, radius: 0.06 },
     ],
     portraitKeyframes: [
-      { progress: 0.42, x: 0.70, y: 0.48, radius: 0.07 },
-      { progress: 0.50, x: 0.68, y: 0.46, radius: 0.075 },
-      { progress: 0.58, x: 0.66, y: 0.45, radius: 0.075 },
-      { progress: 0.66, x: 0.64, y: 0.44, radius: 0.07 },
+      { progress: 0.18, x: 0.70, y: 0.48, radius: 0.07 },
+      { progress: 0.23, x: 0.68, y: 0.46, radius: 0.075 },
+      { progress: 0.28, x: 0.66, y: 0.45, radius: 0.075 },
+      { progress: 0.33, x: 0.64, y: 0.44, radius: 0.07 },
     ],
   },
 ]
@@ -159,8 +163,8 @@ export default function AirlockHero({
   desktopFrameBasePath    = "/frames/frame_",
   mobileFrameBasePath     = "/frames-mobile/frame_",
   mobileLandFrameBasePath = "/frames-mobile-land/frame_",
-  desktopFrameCount       = 690,
-  mobileFrameCount        = 518,
+  desktopFrameCount       = 848,
+  mobileFrameCount        = 678,
   desktopFrameExtension   = ".jpg",
   mobileFrameExtension    = ".webp",
   title      = "THE AIRLOCK OPENS",
@@ -641,8 +645,8 @@ export default function AirlockHero({
       }
 
       if (roverRef.current) {
-        if (isLoadedRef.current && vp >= 0.66 && vp <= 0.88) {
-          const roverT = clamp((vp - 0.66) / (0.88 - 0.66), 0, 1)
+        if (isLoadedRef.current && vp >= 0.34 && vp <= 0.48) {
+          const roverT = clamp((vp - 0.34) / (0.48 - 0.34), 0, 1)
           const usePortrait = isMobile && isPortraitRef.current
           const cwCss = section.clientWidth || 1
           const chCss = section.clientHeight || 1
@@ -937,7 +941,7 @@ export default function AirlockHero({
       <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(5,7,13,0.38), rgba(5,7,13,0) 30%, rgba(5,7,13,0.15) 70%, rgba(5,7,13,0.58))" }} />
       <div ref={scrimRef} className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 62% 44% at 50% 50%, rgba(5,7,13,0.68), rgba(5,7,13,0) 72%)" }} />
       <style>{`@keyframes airlock-breathe{0%,100%{transform:scale(1);opacity:.72}50%{transform:scale(1.35);opacity:.22}}@keyframes rover-strobe{0%,100%{opacity:.95;transform:scale(1)}45%{opacity:.35;transform:scale(.82)}75%{opacity:.85;transform:scale(1.12)}}`}</style>
-      {/* ── Orbital Light-Anomaly Easter Egg (Moon Dark Limb 0.66–0.88) ── */}
+      {/* ── Orbital Light-Anomaly Easter Egg (Moon Dark Limb 0.34–0.48) ── */}
       <button
         ref={roverRef}
         type="button"
@@ -1136,7 +1140,7 @@ export default function AirlockHero({
         {skipLabel}
       </button>
       <div ref={chapterRef} aria-live="off" className="pointer-events-none absolute bottom-[clamp(14px,2.5vw,24px)] left-[clamp(14px,2.5vw,28px)] z-[2] tracking-[0.18em]" style={{ fontFamily: MONO, fontSize: "clamp(10px, 1.1vw, 12px)", color: palette.muted, textShadow: "0 2px 12px rgba(0,0,0,0.75)" }}>
-        01 // ISS AIRLOCK BAY
+        01 // AIRLOCK DEPRESSURIZATION
       </div>
       <div className="absolute inset-x-0 bottom-0 h-0.5" style={{ background: "rgba(255,255,255,0.12)" }}>
         <div ref={barRef} className="h-full w-full origin-left" style={{ background: palette.bar, transform: "scaleX(0)" }} />
@@ -1206,7 +1210,7 @@ export default function AirlockHero({
 
       {/* ── Hero (runway wrapper on touch devices for native sticky scroll) ── */}
       {isTouchDevice ? (
-        <div ref={runwayRef} className="relative w-full" style={{ height: "420vh" }}>
+        <div ref={runwayRef} className="relative w-full" style={{ height: "480vh" }}>
           {heroInner}
         </div>
       ) : (

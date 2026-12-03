@@ -6,8 +6,8 @@ export default function Demo({ onNavigate }: { onNavigate?: (path: string) => vo
       <AirlockHero
         desktopFrameBasePath="/frames/frame_"
         mobileFrameBasePath="/frames-mobile/frame_"
-        desktopFrameCount={690}
-        mobileFrameCount={518}
+        desktopFrameCount={848}
+        mobileFrameCount={678}
         desktopFrameExtension=".jpg"
         mobileFrameExtension=".webp"
         title="THE AIRLOCK OPENS"
