@@ -223,6 +223,7 @@ export default function AirlockHero({
   const hoverCloseTimerRef    = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const blobsRef              = useRef<(Blob | null)[]>([])
   const framesMapRef          = useRef<Map<number, FrameSource>>(new Map())
+  const controllersRef        = useRef<Map<number, AbortController>>(new Map())
   const lastRenderedFrameRef  = useRef<number>(-1)
   const lastRenderedZoomRef   = useRef<number>(-1)
   const lastRenderedFocusXRef = useRef<number>(-1)
@@ -269,15 +270,15 @@ export default function AirlockHero({
     const section = sectionRef.current
     const runway  = runwayRef.current
     if (!canvas || !section || activeFrameCount <= 0) return
-    const ctx = canvas.getContext("2d", { alpha: false, desynchronized: false })
+    const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true })
     if (!ctx) return
 
     const isMobile     = isTouchDevice
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
     let   effectiveDpr = isMobile
-      ? (governorDowngradedRef.current ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5))
-      : Math.min(window.devicePixelRatio || 1, 2)
-    const windowRadius = isMobile ? 20 : 45
+      ? (governorDowngradedRef.current ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.0))
+      : (governorDowngradedRef.current ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25))
+    const windowRadius = isMobile ? 15 : 35
     const initialWindowEnd = Math.min(activeFrameCount - 1, windowRadius)
     const MAX_PARALLEL = 2
 
@@ -596,7 +597,7 @@ export default function AirlockHero({
       if (isDirty) {
         const f = findNearest(ti)
         if (f) {
-          const t0 = isMobile && !governorDowngradedRef.current && isMoving ? performance.now() : 0
+          const t0 = !governorDowngradedRef.current && isMoving ? performance.now() : 0
           drawFrame(f.img, isMoving, cameraZoom, cameraFocusX, cameraFocusY)
           if (t0 > 0) {
             const dt = performance.now() - t0
@@ -604,7 +605,7 @@ export default function AirlockHero({
             drawSamples++
             if (drawSamples >= 8 && avgDrawMs > 20) {
               governorDowngradedRef.current = true
-              effectiveDpr = 1.0
+              effectiveDpr = isMobile ? 0.85 : 1.0
               sizeCanvas()
               ctx.imageSmoothingQuality = "low"
             }
@@ -695,9 +696,11 @@ export default function AirlockHero({
       if (cancelled) return
       const pad = String(index + 1).padStart(3, "0")
       const url = `${activeBasePath}${pad}${activeExtension}`
+      const controller = new AbortController()
+      controllersRef.current.set(index, controller)
       let scheduledInitialDecode = false
       try {
-        const res = await fetch(url)
+        const res = await fetch(url, { signal: controller.signal })
         if (res.ok && !cancelled) {
           const blob = await res.blob()
           if (!cancelled) {
@@ -710,9 +713,21 @@ export default function AirlockHero({
           }
         }
       } catch {
-        /* network error — count as settled in finally */
+        /* network error or abort — count as settled in finally */
       } finally {
+        controllersRef.current.delete(index)
         onFrameSettled(index, scheduledInitialDecode)
+      }
+    }
+
+    const prewarmFrame = async (index: number) => {
+      if (cancelled) return
+      const pad = String(index + 1).padStart(3, "0")
+      const url = `${activeBasePath}${pad}${activeExtension}`
+      try {
+        await fetch(url, { priority: "low" } as RequestInit)
+      } catch {
+        /* ignore prewarm network errors */
       }
     }
 
@@ -735,7 +750,7 @@ export default function AirlockHero({
         if (cancelled) break
         await waitUntilIdle()
         if (cancelled) break
-        await Promise.all(rest.slice(i, i + 12).map((j) => fetchFrame(j, false)))
+        await Promise.all(rest.slice(i, i + 12).map((j) => prewarmFrame(j)))
       }
     }
     void preload()
